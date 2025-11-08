@@ -5,14 +5,12 @@ const VALID_POSTFIXES = ["content", "test"];
 
 const MAIN_CONTENT_FOLDER = "content";
 
-const ERRORS = {
-  NO_CONTENT_FOLDER: `Main content folder does not exist. Please create a folder named ${MAIN_CONTENT_FOLDER} in the root directory.`,
-  NO_INDEX_FILE: `No index file found. Please make sure there is an index.md file in the content folder.`,
-}
+const getErrorMessages = (contentFolder) => ({
+  NO_CONTENT_FOLDER: `Main content folder does not exist. Please create a folder named ${contentFolder} in the root directory.`,
+  NO_INDEX_FILE: `No index file found. Please make sure there is an index.md file in the ${contentFolder} folder.`,
+});
 
-const ERROR_MESSAGES = Object.values(ERRORS);
-
-const getChapterNames = (dirPath) => {
+const getChapterNames = (dirPath, contentFolder) => {
   try {
     const files = fs.readdirSync(dirPath);
 
@@ -27,6 +25,7 @@ const getChapterNames = (dirPath) => {
 
     return chapterNames;
   } catch (error) {
+    const ERRORS = getErrorMessages(contentFolder);
     if (error.code === "ENOENT") {
       console.log(ERRORS.NO_CONTENT_FOLDER);
       throw new Error(ERRORS.NO_CONTENT_FOLDER);
@@ -52,6 +51,7 @@ const getFileWithPostfix = (dirPath, postfix = VALID_POSTFIXES[0]) => {
 const makeChapterFileObject = (
   chapters,
   dirPath = process.cwd(),
+  contentFolder = MAIN_CONTENT_FOLDER,
   postfixes = VALID_POSTFIXES
 ) => {
   if (!chapters) {
@@ -60,7 +60,7 @@ const makeChapterFileObject = (
   const chapterFileObject = {};
   postfixes.forEach((postfix) => {
     chapters.forEach((chapter) => {
-      const filePath = getFileWithPostfix(path.join(dirPath, MAIN_CONTENT_FOLDER, chapter), postfix);
+      const filePath = getFileWithPostfix(path.join(dirPath, contentFolder, chapter), postfix);
 
       if (chapterFileObject[chapter]) {
         chapterFileObject[chapter][postfix] = filePath;
@@ -74,7 +74,7 @@ const makeChapterFileObject = (
   return chapterFileObject;
 };
 
-const getFilePathWithName = (dirPath, fileName) => {
+const getFilePathWithName = (dirPath, fileName, contentFolder) => {
   const files = fs.readdirSync(dirPath);
   const filePaths = [];
   files.forEach((file) => {
@@ -84,20 +84,23 @@ const getFilePathWithName = (dirPath, fileName) => {
   });
 
   if(filePaths.length === 0) {
+    const ERRORS = getErrorMessages(contentFolder);
     throw new Error(ERRORS.NO_INDEX_FILE);
   }
 
   return filePaths[0];
 };
 
-const makeContentTree = (dirPath = process.cwd()) => {
+const makeContentTree = (dirPath = process.cwd(), contentFolder = MAIN_CONTENT_FOLDER) => {
   try {
-    const chapterNames = getChapterNames(path.join(dirPath, MAIN_CONTENT_FOLDER));
-    const chapterFileObject = makeChapterFileObject(chapterNames, dirPath);
-    chapterFileObject["index"] = getFilePathWithName(path.join(dirPath, MAIN_CONTENT_FOLDER), "index.md");
-    chapterFileObject["footer"] = getFilePathWithName(path.join(dirPath, MAIN_CONTENT_FOLDER), "footer.md");
+    const contentPath = path.join(dirPath, contentFolder);
+    const chapterNames = getChapterNames(contentPath, contentFolder);
+    const chapterFileObject = makeChapterFileObject(chapterNames, dirPath, contentFolder);
+    chapterFileObject["index"] = getFilePathWithName(contentPath, "index.md", contentFolder);
+    chapterFileObject["footer"] = getFilePathWithName(contentPath, "footer.md", contentFolder);
     return chapterFileObject;
   } catch (error) {
+    const ERROR_MESSAGES = Object.values(getErrorMessages(contentFolder));
     if (!ERROR_MESSAGES.includes(error.message)) {
       throw new Error(error.message);
     } else {

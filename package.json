@@ -1,17 +1,37 @@
 {
   "name": "by-example",
-  "version": "1.0.0",
-  "description": "",
+  "version": "0.1.0",
+  "description": "A static site generator for creating programming language tutorial websites inspired by Go By Example",
   "main": "src/index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "node src/index.js"
   },
   "bin": {
     "by-example": "./src/index.js"
   },
-  "keywords": [],
+  "keywords": [
+    "static-site-generator",
+    "documentation",
+    "tutorial",
+    "code-examples",
+    "markdown",
+    "programming-tutorial",
+    "by-example"
+  ],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iam-Akshat/by-example-generator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/iam-Akshat/by-example-generator/issues"
+  },
+  "homepage": "https://github.com/iam-Akshat/by-example-generator#readme",
+  "engines": {
+    "node": ">=14.0.0"
+  },
   "dependencies": {
     "prismjs": "^1.29.0",
     "showdown": "^2.1.0"
